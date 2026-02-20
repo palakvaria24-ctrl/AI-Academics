@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Citation Verification Tool</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root {
+  --primary: #1e293b;
+  --accent: #2563eb;
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --border: #e2e8f0;
+  --text: #020617;
+  --muted: #64748b;
+  --ok: #16a34a;
+  --warn: #d97706;
+  --bad: #dc2626;
+}
+
+* {
+  box-sizing: border-box;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+header {
+  background: linear-gradient(135deg, var(--primary), #0f172a);
+  color: white;
+  padding: 32px;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 28px;
+}
+
+header p {
+  margin-top: 8px;
+  opacity: 0.9;
+}
+
+main {
+  max-width: 1100px;
+  margin: auto;
+  padding: 24px;
+}
+
+.card {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.06);
+  margin-bottom: 28px;
+}
+
+textarea {
+  width: 100%;
+  height: 180px;
+  padding: 14px;
+  font-size: 15px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  resize: vertical;
+}
+
+button {
+  margin-top: 16px;
+  background: var(--accent);
+  color: white;
+  border: none;
+  padding: 14px 26px;
+  font-size: 16px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+button:hover {
+  opacity: 0.92;
+}
+
+.result {
+  border-left: 5px solid;
+  padding: 14px;
+  border-radius: 10px;
+  margin-bottom: 14px;
+  background: #f9fafb;
+}
+
+.ok { border-color: var(--ok); }
+.warn { border-color: var(--warn); }
+.bad { border-color: var(--bad); }
+
+.result strong {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.tag {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ok .tag { color: var(--ok); }
+.warn .tag { color: var(--warn); }
+.bad .tag { color: var(--bad); }
+
+footer {
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+  margin: 50px 0 20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>AI Citation Verification Tool</h1>
+  <p>Analyze whether research claims are properly supported by citations</p>
+</header>
+
+<main>
+
+  <div class="card">
+    <h2>Paste Research Paragraph</h2>
+    <p style="color:var(--muted)">
+      The tool scans claims, detects citations, and evaluates citation adequacy.
+      (Heuristic-based simulation — not a plagiarism checker.)
+    </p>
+    <textarea id="inputText" placeholder="Example: Recent studies show that AI improves diagnostic accuracy by over 20% (Smith et al., 2021)..."></textarea>
+    <button onclick="verifyCitations()">Verify Citations</button>
+  </div>
+
+  <div class="card" id="results" style="display:none;">
+    <h2>Verification Results</h2>
+    <div id="analysis"></div>
+  </div>
+
+</main>
+
+<footer>
+  AI Citation Verifier • Academic Writing Support Tool • Educational Use
+</footer>
+
+<script>
+function verifyCitations() {
+  const text = document.getElementById("inputText").value.trim();
+  if (!text) {
+    alert("Please paste a research paragraph.");
+    return;
+  }
+
+  const sentences = text.split(/(?<=[.?!])\s+/);
+  const analysis = document.getElementById("analysis");
+  analysis.innerHTML = "";
+
+  sentences.forEach(sentence => {
+    let status, explanation, cls;
+
+    const hasCitation = /\(([^)]+?,\s*\d{4})\)|\[\d+\]/.test(sentence);
+    const hasStrongClaim = /(increase|improve|significant|leads to|causes|results in|demonstrates)/i.test(sentence);
+
+    if (hasStrongClaim && !hasCitation) {
+      status = "Unsupported Claim";
+      explanation = "This sentence makes a strong factual claim but provides no citation.";
+      cls = "bad";
+    } else if (hasStrongClaim && hasCitation) {
+      status = "Potentially Weak Support";
+      explanation = "Claim is cited, but strength or specificity of citation may need review.";
+      cls = "warn";
+    } else if (!hasStrongClaim && hasCitation) {
+      status = "Well-Supported Statement";
+      explanation = "Statement is appropriately supported by a citation.";
+      cls = "ok";
+    } else {
+      status = "Neutral / Background Statement";
+      explanation = "No strong claim detected; citation not strictly required.";
+      cls = "ok";
+    }
+
+    analysis.innerHTML += `
+      <div class="result ${cls}">
+        <strong>${sentence}</strong>
+        <div class="tag">${status}</div>
+        <div style="margin-top:6px; color:var(--muted);">${explanation}</div>
+      </div>
+    `;
+  });
+
+  document.getElementById("results").style.display = "block";
+}
+</script>
+
+</body>
+</html>
